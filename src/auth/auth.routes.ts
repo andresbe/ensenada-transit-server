@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../middleware/errorHandler";
 import { authRateLimiter } from "../middleware/rateLimiter";
-import { authMiddleware } from "./auth.middleware";
+import { authMiddleware, userAccountMiddleware } from "./auth.middleware";
 import {
   conductorLoginHandler,
   adminLoginHandler,
@@ -11,6 +11,7 @@ import {
   refreshHandler,
   registerHandler,
   socialHandler,
+  deleteAccountHandler,
 } from "./auth.controller";
 
 export const authRouter = Router();
@@ -24,3 +25,6 @@ authRouter.post("/driver-login", authRateLimiter, asyncHandler(conductorLoginHan
 authRouter.post("/social",   authRateLimiter, asyncHandler(socialHandler));
 authRouter.post("/guest",    authRateLimiter, asyncHandler(guestHandler));
 authRouter.post("/refresh",  authRateLimiter, asyncHandler(refreshHandler));
+
+// Permanently deletes the authenticated passenger. Identity comes only from the session.
+authRouter.delete("/account", authRateLimiter, authMiddleware, userAccountMiddleware, asyncHandler(deleteAccountHandler));

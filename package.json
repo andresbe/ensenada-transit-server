@@ -28,6 +28,7 @@
     "lint": "eslint 'src/**/*.ts'",
     "type-check": "tsc --noEmit",
     "test:security": "npm run build && node --test tests/database-security.test.js",
+    "test:account-deletion": "npm run build && node --test tests/account-deletion.test.js",
     "test:passengers": "npm run build && node --test tests/passengers.test.js tests/passenger-database.test.js",
     "notifications:deliver": "node scripts/deliver-notifications.js",
     "notifications:local": "npm run build && node scripts/notifications-local.js",

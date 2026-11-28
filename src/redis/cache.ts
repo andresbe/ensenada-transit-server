@@ -241,3 +241,8 @@ export async function removeEndedSessionLocation(busId:string,sessionId:string):
     `,{keys:[busLocationKey(busId),liveBusesIndexKey()],arguments:[sessionId,busId]});
   }catch(error){console.error('[cache] Could not retire ended session location',error);}
 }
+
+export const redisKeyDelete = async (key: string): Promise<void> => {
+  try { if (redisClient.isReady) await redisClient.del(key); }
+  catch (err) { console.error(`[cache] DEL error for key "${key}":`, err); }
+};

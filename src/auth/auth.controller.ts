@@ -10,6 +10,7 @@ import {
 } from "./auth.service";
 import { validateEmail, validateLoginInput, validateRegisterInput } from "./validators";
 import { loginAdmin, publicAdmin, getActiveAdmin } from "./admin.service";
+import { deleteOwnAccount } from "./account.service";
 import { AppError } from "../shared/errors";
 
 export const adminLoginHandler = async (req: Request, res: Response): Promise<void> => {
@@ -96,4 +97,10 @@ export const refreshHandler = async (req: Request, res: Response): Promise<void>
   }
   const result = await refreshToken(body.token);
   sendSuccess(res, result);
+};
+
+export const deleteAccountHandler = async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  if (!req.user) throw new AppError("Unauthorized.", 401);
+  sendSuccess(res, await deleteOwnAccount(req.user, req.body ?? {}));
 };

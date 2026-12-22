@@ -11,7 +11,7 @@ export async function publicBuses<T extends LiveBus>(buses:T[]) {
   const routes=(await query(`SELECT id FROM routes r WHERE r.active AND r.visible_in_app
     AND (r.transport_line_id IS NULL OR EXISTS(SELECT 1 FROM transport_lines l WHERE l.id=r.transport_line_id AND l.active))`)).rows;
   const visible=new Set(routes.map(r=>r.id));
-  const candidates=buses.filter(b=>visible.has(b.routeId));
+  const candidates=buses.filter(b=>visible.has(b.routeId) && !b.passengerOutOfService);
   if(!candidates.length)return [];
   const publicTestVehicleIds = new Set((process.env.PUBLIC_TEST_VEHICLE_IDS ?? "")
     .split(",").map(id=>id.trim()).filter(Boolean));
@@ -40,7 +40,7 @@ export async function publicBuses<T extends LiveBus>(buses:T[]) {
     : [];
   const effectiveVariantMap = new Map(effectiveVariants.map(variant => [variant.id, variant]));
   const localSimulation=localSimulationAllowed(process.env,'127.0.0.1',process.env.LOCATION_DEBUG_TOKEN);
-  return candidates.flatMap(({sourceId,deviceId,deviceRevision,...bus})=>{
+  return candidates.flatMap(({sourceId,deviceId,deviceRevision,passengerOutOfService: _outOfService,...bus})=>{
     // Temporary read-only exception for exact hardware test IDs, never Android sessions.
     const hardwareProvider = isHardwareProvider(bus.provider) ? bus.provider : null;
     const allowlistedTestVehicle = hardwareProvider !== null && testVehicles.has(bus.busId) && publicTestVehicleIds.has(bus.busId);

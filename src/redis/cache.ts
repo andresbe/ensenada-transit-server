@@ -1,6 +1,7 @@
 import { env } from "../config/env";
 import { LiveBusLocation } from "../modules/locations/locations.types";
 import redisClient from "./client";
+import { passengerVisibilityLua } from "./passengerVisibility";
 
 // ── Generic helpers ───────────────────────────────────────────
 
@@ -90,9 +91,11 @@ export const setLiveBusLocation = async (
     // Propagate failures: the driver must only acknowledge a position visible to other processes.
     await redisClient.eval(`
       local old = redis.call('GET', KEYS[1])
+      local previous = nil
       if old then
-        local ok, previous = pcall(cjson.decode, old)
+        local ok, decoded = pcall(cjson.decode, old)
         if ok then
+          previous = decoded
           if previous.provider == 'TELTONIKA' or previous.provider == 'RUPTELA'
               or ARGV[7] == 'TELTONIKA' or ARGV[7] == 'RUPTELA' then
             if tonumber(previous.timestamp) >= tonumber(ARGV[2]) then return 0 end
@@ -107,7 +110,9 @@ export const setLiveBusLocation = async (
           end
         end
       end
-      redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[3])
+      local location = cjson.decode(ARGV[1])
+      ${passengerVisibilityLua}
+      redis.call('SET', KEYS[1], cjson.encode(location), 'EX', ARGV[3])
       redis.call('SADD', KEYS[2], ARGV[4])
       return 1
     `, {keys: [busLocationKey(busId), liveBusesIndexKey()],

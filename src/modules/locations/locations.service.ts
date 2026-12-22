@@ -257,6 +257,7 @@ const toLiveBus = (location: LiveBusLocation, now = Date.now()): LiveBus => {
     directionConfidence: location.directionConfidence,
     etaConfidence: location.etaConfidence,
     tripPhase: location.tripPhase ?? "unknown",
+    passengerOutOfService: location.passengerOutOfService,
     isStale: isLocationStale(location, now),
   };
 };
@@ -272,7 +273,10 @@ const putLocationsInMemory = (locations: LiveBusLocation[]) => {
     if (now - Math.min(location.timestamp,location.updatedAt) > memoryRetentionMs) continue;
     const current = locationsByBusId.get(location.busId);
 
-    if (!current || location.timestamp > current.timestamp) {
+    // Redis also carries the cross-process visibility decision for the same fix.
+    if (!current || location.timestamp > current.timestamp ||
+        (location.timestamp === current.timestamp &&
+          (location.sessionId === current.sessionId || location.updatedAt >= current.updatedAt))) {
       locationsByBusId.set(location.busId, location);
     }
   }

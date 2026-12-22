@@ -34,6 +34,8 @@ export type TripPhase =
   | "unknown";
 
 export interface LiveBusLocation extends LocationUpdateRequest {
+  offRouteStop?: { since: number; latitude: number; longitude: number };
+  passengerOutOfService?: boolean;
   updatedAt: number;
   routeProgressMeters: number | null;
   routeTotalDistanceMeters: number | null;
@@ -51,6 +53,7 @@ export interface LiveBusLocation extends LocationUpdateRequest {
 }
 
 export interface LiveBus {
+  passengerOutOfService?: boolean;
   provider?: LocationProvider;
   deviceId?: string;
   deviceRevision?: number;
